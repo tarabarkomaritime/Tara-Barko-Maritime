@@ -1310,6 +1310,58 @@ console.log('\n- old stores lose their passwords -');
   check('the catalogue is supplied when the project has none', () =>
     run('DB.get().courses.length') > 300 || run('DB.get().courses.length'));
 
+  /* ---------- a fresh browser signing in to a project that has a catalogue ----------
+     A browser with no store seeds the whole price list under new ids on load.
+     Signing in used to carry every one of those up as "local work", so each
+     fresh sign-in put the catalogue on the server again beside the real one —
+     and a stale browser brought back every course an admin had deleted. */
+  console.log('\n- a fresh browser does not re-upload the price list -');
+  {
+    const prevReply = ctx.__reply;
+    Object.keys(store).forEach(k => delete store[k]);
+    run('DB.reset(true)');                       /* what load() does with no store */
+    const seeded = run('DB.get().courses.length');
+    const serverCourses = [
+      { id:'crs-real1', code:'BT', title:'PSSR', center:'MARIANA', amount:1600, rebate:500,
+        deduct:true, days:1, duration:'1 day', modes:['Face-to-Face'], options:[] },
+      { id:'crs-real2', code:'SCRB', title:'SCRB', center:'NAUTICAL OPTIONS', amount:3900,
+        rebate:800, deduct:false, days:5, duration:'5 days', modes:['Face-to-Face'], options:[] },
+    ];
+    /* an old course this browser still holds, deleted on the server since */
+    run("(() => { const d = DB.get(); d.courses.push({ id:'crs-deleted', code:'OLD', title:'OLD',"
+      + " center:'PNTC', amount:1, rebate:0, deduct:false, days:1, duration:'1 day',"
+      + " modes:['Face-to-Face'], options:[] });"
+      /* and an unsent booking on a course only this browser has */
+      + " d.courses.push({ id:'crs-mine', code:'NEW', title:'NEW', center:'PNTC', amount:2,"
+      + " rebate:0, deduct:false, days:1, duration:'1 day', modes:['Face-to-Face'], options:[] });"
+      + " d.trainees.push({ id:'t_new', no:'TRN-2026-0900', last:'CRUZ', first:'JUAN' });"
+      + " d.enrollments.push({ id:'e_new', no:'ENR-2026-0900', traineeId:'t_new',"
+      + " courseId:'crs-mine', fee:2 }); DB.save(); })()");
+
+    ctx.__reply = (url) => {
+      if(url.indexOf('/courses') >= 0 && url.indexOf('select=') >= 0) return { body:serverCourses };
+      return { body:[] };
+    };
+    await run("DB.connect({ id:'u1', name:'Kyla', role:'owner' })");
+    const ids = run('DB.get().courses.map(c => c.id)');
+
+    check('the browser had seeded the price list before signing in', () =>
+      seeded > 300 || 'seeded ' + seeded);
+    check('the seeded price list is not carried up beside the server’s', () =>
+      ids.length === 3 || 'courses after sign-in: ' + ids.length);
+    check('the server’s own courses are all there', () =>
+      (ids.includes('crs-real1') && ids.includes('crs-real2')) || ids.join(','));
+    check('a course deleted on the server does not come back', () =>
+      !ids.includes('crs-deleted') || 'crs-deleted was carried up again');
+    check('a course an unsent booking needs still goes up with it', () =>
+      ids.includes('crs-mine') || 'the booking would be refused by its foreign key');
+    check('and the booking itself is carried', () =>
+      run(`!!DB.get().enrollments.find(e => e.id === 'e_new')`) === true || 'booking lost');
+
+    ctx.__reply = prevReply;
+    run('DB.disconnect()');
+  }
+
   /* ---------- a table the server has not been given yet ----------
      The migration ships with the code and is applied by a person, so there is a
      gap. Records load one table at a time, which meant a single 404 in the

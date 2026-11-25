@@ -989,7 +989,20 @@ const DB = (() => {
       const mine = local[name];
       if(!Array.isArray(mine) || !mine.length) return;
       const known = new Set((store[name] || []).map(r => String(r.id != null ? r.id : r.code)));
-      const extra = mine.filter(r => !known.has(String(r.id != null ? r.id : r.code)));
+      let extra = mine.filter(r => !known.has(String(r.id != null ? r.id : r.code)));
+      /* A course is not stranded work the way a booking is. A browser with no
+         store of its own seeds the whole price list under fresh ids on load,
+         and a browser that has not signed in for a while still holds courses
+         an admin has since merged or deleted. Carrying either up put every
+         training back on the price list two and three times over, and brought
+         deleted rows back from the dead after every fresh sign-in. So the only
+         course that travels is one a booking going up with it actually points
+         at — without it that booking would be refused by its foreign key.
+         Courses are last in CARRY, so the bookings carried above count. */
+      if(name === 'courses'){
+        const wanted = new Set((store.enrollments || []).map(e => String(e.courseId || '')));
+        extra = extra.filter(r => wanted.has(String(r.id)));
+      }
       if(!extra.length) return;
       store[name] = [...(store[name] || []), ...extra];
       carried += extra.length;
