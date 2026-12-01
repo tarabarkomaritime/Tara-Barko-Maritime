@@ -2469,7 +2469,13 @@ VIEWS.sales = () => {
 
 /* ---------- Expenses ---------- */
 VIEWS.expenses = () => {
-  const from = state.q.expFrom || startOfYear(), to = state.q.expTo || DB.today();
+  /* No lower bound until the office sets one. Opening on the first of January
+     meant that every year, on New Year's Day, the whole of the previous year's
+     spending left the screen with nothing to say it had — and a voucher the
+     office could not find is a voucher it believes was deleted. Every date is
+     >= '', so an empty box is simply no bound, and the list is paged ten at a
+     time anyway. */
+  const from = state.q.expFrom || '', to = state.q.expTo || DB.today();
   /* A draft is not a disbursement. Nothing on it has been paid and nothing has
      been posted; it is a list of seats being checked over on the Payables
      screen, and it belongs there until somebody says the money went. */
@@ -3118,7 +3124,6 @@ const payablesFilter = () => ({
 
 VIEWS.payables = () => {
   const { from, center:pick } = payablesFilter();
-  const inWindow = d => !from || d >= from;
 
   /* Every centre with something outstanding, whatever the dates say — and
      every centre we have ever raised a voucher for.
@@ -3141,18 +3146,22 @@ VIEWS.payables = () => {
 
   /* Every voucher this centre has, in date order, with nothing trimmed.
 
-     Two things were hiding documents the office had made. The list stopped at
-     the newest 24, so on a busy fortnight a voucher raised three days ago had
-     already fallen off the bottom; and the date filter applied to it as well as
-     to the bookings, so narrowing to this week's trainings hid every voucher
-     dated before it. Between them a voucher could be nowhere on the screen that
-     raised it, which reads exactly like the document having been deleted.
+     Three things have hidden documents the office had made. The list once
+     stopped at the newest 24, so on a busy fortnight a voucher raised three
+     days ago had already fallen off the bottom. The cap went, and the date
+     filter was left applying to the vouchers as well as to the bookings, with
+     only the ones still waiting for something exempted from it. That was half
+     a fix, and the half it left behind was the worse one: a draft to be paid
+     and a payment to be approved stayed on screen, while every voucher already
+     paid and approved disappeared the moment somebody typed a date — which is
+     exactly the set the office calls the posted ones.
 
-     So: the cap is gone, and a voucher still waiting for something — a draft to
-     be paid, a payment to be approved — ignores the date filter altogether.
-     Those are the ones somebody has to act on, and a filter that hides work is
-     worse than a long list. Only settled vouchers are filtered by date, which
-     is what filtering by date is for. */
+     The box says Training from, and it means it: it narrows the bookings by
+     when the training runs. A voucher's own date is a different date about a
+     different thing, and one input cannot mean both. So the vouchers are not
+     filtered by it at all. They are narrowed by their own centre picker and
+     their own search, newest first, ten to a page — and a document the office
+     raised can no longer be nowhere on the screen that raised it. */
   const needsAction = v => ['Draft', 'Pending'].includes(v.state);
 
   /* Searching the vouchers by whose seat is on them.
@@ -3191,7 +3200,6 @@ VIEWS.payables = () => {
 
   const paid = D().expenses.filter(v => v.kind === 'remittance')
     .filter(v => !vchPick || String(v.payee).toUpperCase() === vchPick)
-    .filter(v => q || needsAction(v) || inWindow(v.date))
     .filter(matches)
     .sort((a,b) => b.date.localeCompare(a.date));
   const waiting = paid.filter(needsAction);
@@ -3393,17 +3401,15 @@ VIEWS.payables = () => {
           + ' carries it as a number or a reference.'
         : vchPick
         ? `No voucher has been issued to ${vchPick}.`
-        : filtered
-        ? 'No voucher was issued in this window.'
         : 'No remittance voucher has been issued yet.' })
       + pagerBar(vchPage),
       { flush:true,
         sub:q
           ? `${UI.int(paid.length)} voucher(s) matching “${q}” · every centre, every date`
-          : `${UI.int(paid.length)} voucher(s) · by date issued · ${span}`
+          : `${UI.int(paid.length)} voucher(s) · by date issued · every date`
             + (vchPick ? ` · ${vchPick}` : '')
             + (waiting.length
-                ? ` · ${UI.int(waiting.length)} still to be paid or approved, shown whatever the dates say`
+                ? ` · ${UI.int(waiting.length)} still to be paid or approved`
                 : ''),
         actions:`
           <select data-q="vchCenter" style="min-width:185px;font-size:12.5px;margin:0">
@@ -8783,14 +8789,25 @@ function globalSearch(term){
   const en = D().enrollments.filter(e => e.no.toLowerCase().includes(q)).slice(0,8);
   /* Applicants are searchable by reference code too — that is what they quote on the phone. */
   const ap = [];
+  /* Typing a voucher number here used to answer "Nothing matched that search",
+     which is the worst possible reply to somebody who has mislaid a document:
+     it says the thing is not in the system when it is. Vouchers are searched by
+     number, by centre and by what the voucher says it is for. */
+  const vch = D().expenses
+    .filter(v => [v.no, v.payee, v.particulars].some(x => String(x || '').toLowerCase().includes(q)))
+    .slice(0, 8);
 
-  const sec = (title, rows, act) => rows.length ? `<h4 style="margin:14px 0 6px;font-size:12.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em">${title}</h4>` +
+  /* `label` says what to put beside the number when the row is not a person
+     and has no trainee behind it. */
+  const sec = (title, rows, act, label) => rows.length ? `<h4 style="margin:14px 0 6px;font-size:12.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em">${title}</h4>` +
     rows.map(r => `<button type="button" class="btn btn-ghost btn-block" style="justify-content:flex-start;margin-top:4px" data-act="${act}" data-id="${r.id}">
-      <span class="mono">${UI.esc(r.no)}</span> &nbsp; ${UI.esc(r.last ? name(r) : (T(r.traineeId) ? name(T(r.traineeId)) : ''))}</button>`).join('') : '';
+      <span class="mono">${UI.esc(r.no)}</span> &nbsp; ${UI.esc(label ? label(r) : (r.last ? name(r) : (T(r.traineeId) ? name(T(r.traineeId)) : '')))}</button>`).join('') : '';
 
   const body = (sec('Applications', ap, 'view-application') +
                 sec('Trainees', tr, 'view-trainee') + sec('Enrollments', en, 'view-enrollment') +
-                sec('Invoices', iv, 'view-invoice') + sec('Receipts', pr, 'view-receipt'))
+                sec('Invoices', iv, 'view-invoice') + sec('Receipts', pr, 'view-receipt') +
+                sec('Vouchers', vch, 'view-voucher',
+                    v => `${v.payee || ''} · ${UI.peso(v.amount)} · ${voucherState(v)}`))
     || '<div class="empty">Nothing matched that search.</div>';
   UI.modal({ title:`Search results for "${term}"`, body, hideSubmit:true });
 }
