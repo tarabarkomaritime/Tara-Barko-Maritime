@@ -2891,19 +2891,38 @@ function movedNote(e){
    since voided: if a seat is named on one, that much of it has been committed.
    A rejected or discarded voucher commits nothing, which is exactly why those
    hand their seats back. */
+const seatPayable = e => ACC.r2(e.centerPayable != null ? e.centerPayable : e.fee);
+
+/* A voucher that still commits what it says it does. */
+const standingVoucher = v => !!v && v.kind === 'remittance'
+  && ['Draft', 'Pending', 'Approved'].includes(v.state) && !wasVoided(v);
+
 function coveredByVouchers(e){
   if(!e) return 0;
-  return ACC.r2(D().expenses
-    .filter(v => v.kind === 'remittance'
-      && ['Draft', 'Pending', 'Approved'].includes(v.state)
-      && !wasVoided(v)
-      && (v.bookings || []).includes(e.id))
-    .reduce((s, v) => {
+  return ACC.r2(D().expenses.filter(standingVoucher).reduce((s, v) => {
+    if((v.bookings || []).includes(e.id)){
       const l = (v.lines || []).find(x => x.id === e.id);
       /* Vouchers raised before the lines carried an amount settled the seat in
          full — that is what a voucher meant then. */
-      return s + ACC.r2(l ? l.amount : (e.centerPayable != null ? e.centerPayable : e.fee));
-    }, 0));
+      return s + ACC.r2(l ? l.amount : seatPayable(e));
+    }
+    /* The other half of the link, and the older half.
+
+       A seat was tied to its voucher by remitNo long before a voucher carried
+       the list of seats it paid for, and every screen that hands a seat back
+       still matches on it — removing, rejecting and voiding all clear remitNo
+       by comparing it against the voucher's number and against its id. Asked
+       one way only, a seat remitted under the older scheme reports no voucher
+       at all, and the payables screen then offers to put money that has
+       already left back on the list to be sent a second time. It also reads
+       the rebate on that seat as still to collect, because that report asks
+       remitNo whether the seat was settled.
+
+       remitNo is only ever written by a voucher, and only for a seat sent in
+       full, so a voucher that the seat names covers the whole of it. */
+    if(e.remitNo && (e.remitNo === v.no || e.remitNo === v.id)) return s + seatPayable(e);
+    return s;
+  }, 0));
 }
 
 /* Seats marked as remitted with no voucher behind them.
