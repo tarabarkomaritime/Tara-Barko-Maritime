@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Tara Barko Maritime — Integrated System Layout Concepts</title>
+<style>
+/* Five layout edits for the internal Integrated System (index.html).
+   Static mockups only: same brand palette and the same modules as app.js,
+   arranged five different ways. Sample figures are invented. */
+:root{
+  --blue-900:#0d2166; --blue-800:#132c8a; --blue:#1b3ea9; --blue-500:#2a52c9;
+  --blue-soft:#e7ecfb; --orange:#f1531f; --orange-600:#d43f0e; --orange-soft:#ffe4d8;
+  --ink:#14203f; --ink-2:#48557a; --muted:#7a85a3;
+  --line:#dde3f1; --line-2:#c2cbe4; --bg:#eef1f8; --wash:#f6f8fd;
+  --ok:#12805c; --ok-bg:#e3f5ee; --warn:#b26a00; --warn-bg:#fdf0dc; --bad:#b3261e; --bad-bg:#fde8e6;
+  --mono:ui-monospace,"SF Mono",Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Inter,system-ui,sans-serif;background:#dfe4f0;color:var(--ink);font-size:13px;line-height:1.45}
+.page{max-width:1240px;margin:0 auto;padding:32px 24px 60px}
+.page-head h1{margin:0;color:var(--blue-900);font-size:26px;letter-spacing:-.01em}
+.page-head p{margin:6px 0 0;color:var(--ink-2);max-width:760px}
+.toc{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 8px}
+.toc a{background:#fff;border:1px solid var(--line-2);border-radius:20px;padding:6px 14px;color:var(--blue-900);text-decoration:none;font-weight:600}
+.toc a b{color:var(--orange);margin-right:6px;font-family:var(--mono)}
+
+section.concept{margin-top:44px}
+.c-head{display:flex;align-items:baseline;gap:12px;border-bottom:2px solid var(--line-2);padding-bottom:8px;margin-bottom:12px}
+.c-num{font-family:var(--mono);font-weight:700;color:var(--orange);letter-spacing:.1em}
+.c-head h2{margin:0;font-size:19px;color:var(--blue-900)}
+.c-head span{margin-left:auto;color:var(--muted)}
+.c-body{display:grid;grid-template-columns:250px 1fr;gap:18px;align-items:start}
+.notes{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.notes h4{margin:0 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.notes ul{margin:0 0 12px;padding-left:18px}
+.notes li{margin-bottom:4px}
+.notes .best{background:var(--orange-soft);color:var(--orange-600);border-radius:6px;padding:6px 9px;font-weight:600}
+
+/* browser frame */
+.frame{border:1px solid var(--line-2);border-radius:9px;overflow:hidden;background:var(--bg);box-shadow:0 6px 24px rgba(13,33,102,.15)}
+.bar{background:#e6eaf4;border-bottom:1px solid var(--line);padding:7px 10px;display:flex;align-items:center;gap:6px}
+.bar i{width:9px;height:9px;border-radius:50%;background:#c6cde0;display:block}
+.bar .url{margin-left:10px;background:#fff;border:1px solid var(--line);border-radius:5px;padding:2px 10px;color:var(--muted);font-size:11px;flex:1;max-width:420px}
+.screen{height:560px;display:flex;overflow:hidden;font-size:12px}
+
+/* shared bits */
+.logo{width:30px;height:30px;border-radius:7px;background:linear-gradient(135deg,var(--blue),var(--orange));flex:none}
+.card{background:#fff;border:1px solid var(--line);border-radius:9px;padding:12px 14px}
+.card h5{margin:0 0 8px;font-size:12px;color:var(--blue-900)}
+.kpi .lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.kpi .val{font-size:20px;font-weight:800;color:var(--blue-900);margin-top:2px}
+.kpi .sub{font-size:10.5px;color:var(--ok)}
+.kpi .sub.w{color:var(--warn)}
+.grid{display:grid;gap:10px}
+table{width:100%;border-collapse:collapse}
+th{font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);text-align:left;font-weight:600;padding:5px 6px;border-bottom:1px solid var(--line)}
+td{padding:6px;border-bottom:1px solid var(--line)}
+td.n,th.n{text-align:right;font-family:var(--mono)}
+.pill{font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px;white-space:nowrap}
+.p-ok{background:var(--ok-bg);color:var(--ok)} .p-w{background:var(--warn-bg);color:var(--warn)}
+.p-b{background:var(--blue-soft);color:var(--blue)} .p-bad{background:var(--bad-bg);color:var(--bad)}
+.btn{display:inline-block;border-radius:6px;padding:5px 11px;font-weight:600;font-size:11.5px;border:1px solid var(--line-2);background:#fff;color:var(--blue-900)}
+.btn.pri{background:var(--orange);border-color:var(--orange);color:#fff}
+.btn.blue{background:var(--blue);border-color:var(--blue);color:#fff}
+.search{background:#fff;border:1px solid var(--line-2);border-radius:6px;padding:5px 10px;color:var(--muted);min-width:220px}
+.barrow{display:flex;align-items:center;gap:8px;margin:5px 0}
+.barrow span:first-child{width:60px;color:var(--ink-2)}
+.barrow .track{flex:1;height:8px;background:var(--wash);border-radius:4px;overflow:hidden}
+.barrow .fill{height:100%;background:var(--blue-500);border-radius:4px}
+.barrow .fill.o{background:var(--orange)}
+.barrow b{width:70px;text-align:right;font-family:var(--mono);font-size:11px}
+.muted{color:var(--muted)}
+
+/* ---------- 1: refined sidebar ---------- */
+.s1 .side{width:200px;background:var(--blue-900);color:#c9d2f0;padding:14px 10px;display:flex;flex-direction:column;gap:2px}
+.s1 .brand{display:flex;gap:8px;align-items:center;color:#fff;margin-bottom:12px}
+.s1 .brand strong{display:block;font-size:12px}.s1 .brand small{font-size:10px;color:#93a1d6}
+.s1 .grp{font-size:9.5px;text-transform:uppercase;letter-spacing:.1em;color:#7f8fcf;margin:10px 8px 3px}
+.s1 .it{padding:6px 9px;border-radius:6px;display:flex;justify-content:space-between}
+.s1 .it.on{background:rgba(255,255,255,.12);color:#fff;box-shadow:inset 3px 0 0 var(--orange)}
+.s1 .it em{font-style:normal;background:var(--orange);color:#fff;border-radius:9px;padding:0 6px;font-size:10px}
+.s1 .main{flex:1;padding:14px 18px;overflow:hidden}
+.s1 .top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.s1 .top h3{margin:0;font-size:17px;color:var(--blue-900)}
+.s1 .top .search{margin-left:auto}
+
+/* ---------- 2: top navigation ---------- */
+.s2{flex-direction:column}
+.s2 .hdr{background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:18px;padding:0 18px;height:50px}
+.s2 .hdr .brand{display:flex;gap:8px;align-items:center;font-weight:800;color:var(--blue-900)}
+.s2 .tabs{display:flex;height:100%}
+.s2 .tab{padding:0 14px;display:flex;align-items:center;color:var(--ink-2);font-weight:600;border-bottom:3px solid transparent}
+.s2 .tab.on{color:var(--blue-900);border-bottom-color:var(--orange)}
+.s2 .hdr .right{margin-left:auto;display:flex;gap:8px;align-items:center}
+.s2 .avatar{width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:700}
+.s2 .subnav{background:var(--blue-900);color:#c9d2f0;display:flex;gap:4px;padding:0 18px;height:34px;align-items:center}
+.s2 .subnav span{padding:4px 10px;border-radius:5px}
+.s2 .subnav span.on{background:rgba(255,255,255,.14);color:#fff}
+.s2 .hero{background:linear-gradient(90deg,var(--blue-800),var(--blue));color:#fff;padding:14px 18px;display:flex;gap:28px;align-items:center}
+.s2 .hero h3{margin:0;font-size:16px}.s2 .hero p{margin:2px 0 0;color:#c9d2f0;font-size:11px}
+.s2 .hero .k{border-left:1px solid rgba(255,255,255,.2);padding-left:16px}
+.s2 .hero .k b{display:block;font-size:18px}.s2 .hero .k small{color:#c9d2f0;font-size:10px;text-transform:uppercase;letter-spacing:.06em}
+.s2 .body{padding:12px 18px;display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:10px;flex:1;overflow:hidden}
+
+/* ---------- 3: icon rail + panel (finance) ---------- */
+.s3 .rail{width:54px;background:var(--blue-900);display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 0}
+.s3 .rail .ic{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;color:#9fb0e8;font-size:15px}
+.s3 .rail .ic.on{background:var(--orange);color:#fff}
+.s3 .panel{width:190px;background:#fff;border-right:1px solid var(--line);padding:14px 10px}
+.s3 .panel h4{margin:0 0 4px;font-size:13px;color:var(--blue-900)}
+.s3 .panel .it{padding:6px 9px;border-radius:6px;color:var(--ink-2);display:flex;justify-content:space-between}
+.s3 .panel .it.on{background:var(--blue-soft);color:var(--blue);font-weight:700}
+.s3 .panel .it small{font-family:var(--mono);color:var(--muted)}
+.s3 .work{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.s3 .cmd{display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line);background:#fff}
+.s3 .cmd .search{flex:1;max-width:none}
+.s3 .cmd kbd{font-family:var(--mono);font-size:10px;border:1px solid var(--line-2);border-radius:4px;padding:1px 5px;background:var(--wash)}
+.s3 .filters{display:flex;gap:6px;padding:10px 16px}
+.s3 .chip{border:1px solid var(--line-2);border-radius:14px;padding:3px 10px;background:#fff;color:var(--ink-2)}
+.s3 .chip.on{background:var(--blue-900);color:#fff;border-color:var(--blue-900)}
+.s3 .tbl{margin:0 16px;flex:1;overflow:hidden}
+.s3 .totals{display:flex;gap:18px;justify-content:flex-end;padding:9px 16px;background:#fff;border-top:1px solid var(--line);font-family:var(--mono)}
+
+/* ---------- 4: registrar queue board ---------- */
+.s4{flex-direction:column}
+.s4 .hdr{background:var(--blue-900);color:#fff;display:flex;align-items:center;gap:12px;padding:0 16px;height:48px}
+.s4 .role{background:var(--orange);border-radius:12px;padding:2px 10px;font-size:10.5px;font-weight:700}
+.s4 .hdr .right{margin-left:auto;display:flex;gap:8px}
+.s4 .hdr .search{min-width:240px;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#c9d2f0}
+.s4 .strip{display:flex;gap:8px;padding:10px 16px;background:#fff;border-bottom:1px solid var(--line);align-items:center}
+.s4 .strip b{color:var(--blue-900)}
+.s4 .board{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:12px 16px;overflow:hidden}
+.s4 .col{background:#e3e8f4;border-radius:9px;padding:8px;display:flex;flex-direction:column;gap:7px}
+.s4 .col h6{margin:2px 4px 2px;font-size:11px;display:flex;justify-content:space-between;color:var(--blue-900)}
+.s4 .col h6 span{background:#fff;border-radius:9px;padding:0 7px;color:var(--ink-2)}
+.s4 .tk{background:#fff;border-radius:7px;padding:8px 9px;border:1px solid var(--line);box-shadow:0 1px 2px rgba(13,33,102,.06)}
+.s4 .tk b{display:block;color:var(--ink)}
+.s4 .tk small{color:var(--muted);display:block}
+.s4 .tk .row{display:flex;justify-content:space-between;align-items:center;margin-top:5px}
+.s4 .tk.hot{border-left:3px solid var(--orange)}
+.s4 .ref{font-family:var(--mono);font-size:10px;color:var(--blue)}
+
+/* ---------- 5: cashier desk split ---------- */
+.s5{flex-direction:column}
+.s5 .hdr{background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:0 16px;height:46px}
+.s5 .hdr .brand{display:flex;gap:8px;align-items:center;font-weight:800;color:var(--blue-900)}
+.s5 .hdr .seg{display:flex;background:var(--wash);border:1px solid var(--line);border-radius:7px;padding:2px;margin-left:16px}
+.s5 .hdr .seg span{padding:4px 12px;border-radius:5px;color:var(--ink-2);font-weight:600}
+.s5 .hdr .seg span.on{background:var(--blue-900);color:#fff}
+.s5 .hdr .drawer{margin-left:auto;font-family:var(--mono);background:var(--ok-bg);color:var(--ok);padding:4px 10px;border-radius:6px;font-weight:700}
+.s5 .split{flex:1;display:grid;grid-template-columns:1fr 380px;overflow:hidden}
+.s5 .left{padding:14px 16px;overflow:hidden}
+.s5 .big-search{background:#fff;border:2px solid var(--blue);border-radius:9px;padding:10px 14px;font-size:14px;color:var(--ink-2);margin-bottom:10px}
+.s5 .who{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.s5 .who .av{width:42px;height:42px;border-radius:50%;background:var(--blue-soft);color:var(--blue);display:grid;place-items:center;font-weight:800;font-size:15px}
+.s5 .right{background:#fff;border-left:1px solid var(--line);padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.s5 .due{background:var(--blue-900);color:#fff;border-radius:9px;padding:12px 14px}
+.s5 .due small{color:#c9d2f0;text-transform:uppercase;letter-spacing:.06em;font-size:10px}
+.s5 .due b{display:block;font-size:26px;font-family:var(--mono)}
+.s5 .tenders{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.s5 .tenders span{border:1px solid var(--line-2);border-radius:7px;text-align:center;padding:8px 0;font-weight:700;color:var(--ink-2)}
+.s5 .tenders span.on{border-color:var(--orange);background:var(--orange-soft);color:var(--orange-600)}
+.s5 .field{border:1px solid var(--line-2);border-radius:7px;padding:8px 10px;display:flex;justify-content:space-between;font-family:var(--mono)}
+.s5 .post{margin-top:auto;background:var(--orange);color:#fff;text-align:center;font-weight:800;border-radius:8px;padding:11px;font-size:13px}
+
+/* ---------- switcher + clickable edit ---------- */
+.switch{position:sticky;top:0;z-index:5;background:#dfe4f0;padding:10px 0;margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--line-2)}
+.switch button{font:inherit;font-weight:600;cursor:pointer;background:#fff;border:1px solid var(--line-2);border-radius:20px;padding:6px 14px;color:var(--blue-900)}
+.switch button b{color:var(--orange);margin-right:6px;font-family:var(--mono)}
+.switch button.on{background:var(--blue-900);border-color:var(--blue-900);color:#fff}
+.switch button.on b{color:#ffb79c}
+.switch .edit{margin-left:auto;background:var(--orange);border-color:var(--orange);color:#fff}
+.switch .edit.on{background:var(--ok);border-color:var(--ok)}
+.switch .hint{color:var(--muted);font-size:11.5px;width:100%}
+section.concept.hide{display:none}
+.screen .it,.screen .tab,.screen .subnav span,.screen .ic,.screen .chip,.screen .tenders span,.screen .seg span,.screen .tk,.screen .pick{cursor:pointer;user-select:none}
+.screen .tk:hover{box-shadow:0 3px 10px rgba(13,33,102,.18)}
+body.editing .screen,body.editing .notes{outline:2px dashed var(--orange);outline-offset:-2px;cursor:text}
+body.editing .screen *{cursor:text}
+
+@media (max-width:980px){.c-body{grid-template-columns:1fr}}
+@media print{body{background:#fff}.page{padding:0}section.concept{break-before:page}.toc{display:none}}
+</style>
+</head>
+<body>
+<div class="page">
+
+<header class="page-head">
+  <h1>Integrated System — 5 Layout Edits</h1>
+  <p>Five ways to arrange the internal system (<code>index.html</code>). Same brand blue and orange,
+     same modules as today: Dashboard, Daily Report, Trainees, Courses, Enrollments, Billing,
+     Collections, Disbursements, General Ledger, Settings. Figures are sample data.</p>
+</header>
+<nav class="switch" id="switch">
+  <button data-show="l1" class="on"><b>01</b>Refined Sidebar</button>
+  <button data-show="l2"><b>02</b>Top Navigation</button>
+  <button data-show="l3"><b>03</b>Finance Workbench</button>
+  <button data-show="l4"><b>04</b>Registrar Queue</button>
+  <button data-show="l5"><b>05</b>Cashier Desk</button>
+  <button data-show="all">Show all</button>
+  <button class="edit" id="editBtn">✎ Edit text</button>
+  <span class="hint" id="hint">Click menus, tabs, filters, cards and payment buttons inside each layout. Press "Edit text" to type over any label.</span>
+</nav>
+
+<!-- ======================= 01 ======================= -->
+<section class="concept" id="l1">
+  <div class="c-head"><span class="c-num">01</span><h2>Refined Sidebar</h2><span>Closest to today — lowest effort</span></div>
+  <div class="c-body">
+    <div class="notes">
+      <h4>What changes</h4>
+      <ul>
+        <li>Orange marker on the active module</li>
+        <li>Count badges on nav items (pending approvals, unpaid bills)</li>
+        <li>4 KPI cards on top, then "Starting tomorrow" + "Money by channel" side by side</li>
+      </ul>
+      <h4>Effort</h4>
+      <p class="best">~half a day — CSS + small dashboard reorder</p>
+    </div>
+    <div class="frame">
+      <div class="bar"><i></i><i></i><i></i><div class="url">tarabarkomaritime.online/index.html#/dashboard</div></div>
+      <div class="screen s1">
+        <aside class="side">
+          <div class="brand"><div class="logo"></div><div><strong>TARA BARKO</strong><small>Maritime Services</small></div></div>
+          <div class="grp">Operations</div>
+          <div class="it on">◈ Dashboard</div>
+          <div class="it">☀ Daily Report</div>
+          <div class="it">☺ Trainees</div>
+          <div class="it">▤ Courses</div>
+          <div class="it">✓ Enrollments <em>6</em></div>
+          <div class="grp">Finance</div>
+          <div class="it">₱ Billing <em>12</em></div>
+          <div class="it">◉ Collections</div>
+          <div class="it">▼ Disbursements</div>
+          <div class="it">≡ General Ledger</div>
+          <div class="grp">System</div>
+          <div class="it">⚙ Settings</div>
+        </aside>
+        <div class="main">
+          <div class="top"><div><h3>Dashboard</h3><span class="muted">Tuesday, 1 Dec 2026</span></div><div class="search">Search trainees, invoices, payments…</div><span class="btn">Backup</span></div>
+          <div class="grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:10px">
+            <div class="card kpi"><div class="lbl">Enrolled today</div><div class="val">18</div><div class="sub">+4 vs yesterday</div></div>
+            <div class="card kpi"><div class="lbl">Billed today</div><div class="val">₱86,400</div><div class="sub">18 invoices</div></div>
+            <div class="card kpi"><div class="lbl">Received</div><div class="val">₱64,250</div><div class="sub">22 receipts</div></div>
+            <div class="card kpi"><div class="lbl">Paid out</div><div class="val">₱21,500</div><div class="sub w">2 vouchers pending</div></div>
+          </div>
+          <div class="grid" style="grid-template-columns:1.5fr 1fr">
+            <div class="card"><h5>Starting tomorrow — confirm before 5 PM</h5>
+              <table><tr><th>Trainee</th><th>Course</th><th>Center</th><th>Status</th></tr>
+                <tr><td>Juan Dela Cruz</td><td>BT</td><td>Manila</td><td><span class="pill p-ok">Enrolled</span></td></tr>
+                <tr><td>Mark Villanueva</td><td>PSCRB</td><td>Manila</td><td><span class="pill p-w">Reserved</span></td></tr>
+                <tr><td>Ramon Santos</td><td>AFF</td><td>Cavite</td><td><span class="pill p-ok">Enrolled</span></td></tr>
+                <tr><td>Jessa Reyes</td><td>SSAT</td><td>Cavite</td><td><span class="pill p-w">Reserved</span></td></tr>
+                <tr><td>Leo Bautista</td><td>MEFA</td><td>Manila</td><td><span class="pill p-ok">Enrolled</span></td></tr>
+              </table></div>
+            <div class="card"><h5>Money by channel</h5>
+              <div class="barrow"><span>Cash</span><div class="track"><div class="fill" style="width:80%"></div></div><b>32,000</b></div>
+              <div class="barrow"><span>GCash</span><div class="track"><div class="fill" style="width:45%"></div></div><b>18,250</b></div>
+              <div class="barrow"><span>BDO</span><div class="track"><div class="fill" style="width:30%"></div></div><b>14,000</b></div>
+              <div class="barrow"><span>Out</span><div class="track"><div class="fill o" style="width:52%"></div></div><b>-21,500</b></div>
+              <div style="border-top:1px solid var(--line);margin-top:8px;padding-top:8px;display:flex;justify-content:space-between"><span class="muted">Net today</span><b style="font-family:var(--mono);color:var(--ok)">₱42,750</b></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 02 ======================= -->
+<section class="concept" id="l2">
+  <div class="c-head"><span class="c-num">02</span><h2>Top Navigation</h2><span>Full-width content, more room for tables</span></div>
+  <div class="c-body">
+    <div class="notes">
+      <h4>What changes</h4>
+      <ul>
+        <li>Sidebar removed — Operations / Finance / System become top tabs</li>
+        <li>Each tab has a dark sub-bar with its modules</li>
+        <li>Blue "today" banner holds the headline numbers</li>
+        <li>3-column body fits more on a laptop screen</li>
+      </ul>
+      <h4>Effort</h4>
+      <p class="best">~1–2 days — new shell markup + nav render</p>
+    </div>
+    <div class="frame">
+      <div class="bar"><i></i><i></i><i></i><div class="url">tarabarkomaritime.online/index.html#/dashboard</div></div>
+      <div class="screen s2">
+        <div class="hdr">
+          <div class="brand"><div class="logo"></div>TARA BARKO</div>
+          <div class="tabs"><div class="tab on">Operations</div><div class="tab">Finance</div><div class="tab">Approvals</div><div class="tab">System</div></div>
+          <div class="right"><div class="search">Search…</div><div class="avatar">A</div></div>
+        </div>
+        <div class="subnav"><span class="on">Dashboard</span><span>Daily Report</span><span>Trainees</span><span>Courses</span><span>Enrollments</span></div>
+        <div class="hero">
+          <div><h3>Good morning, Admin</h3><p>Tuesday, 1 Dec 2026 · 5 trainees start tomorrow</p></div>
+          <div class="k"><small>Enrolled today</small><b>18</b></div>
+          <div class="k"><small>Billed</small><b>₱86,400</b></div>
+          <div class="k"><small>Received</small><b>₱64,250</b></div>
+          <div class="k"><small>Paid out</small><b>₱21,500</b></div>
+          <span class="btn pri" style="margin-left:auto">+ New enrollment</span>
+        </div>
+        <div class="body">
+          <div class="card"><h5>Starting tomorrow</h5>
+            <table><tr><th>Trainee</th><th>Course</th><th>Status</th></tr>
+              <tr><td>Juan Dela Cruz</td><td>Basic Training</td><td><span class="pill p-ok">Enrolled</span></td></tr>
+              <tr><td>Mark Villanueva</td><td>PSCRB</td><td><span class="pill p-w">Reserved</span></td></tr>
+              <tr><td>Ramon Santos</td><td>Adv. Fire Fighting</td><td><span class="pill p-ok">Enrolled</span></td></tr>
+              <tr><td>Jessa Reyes</td><td>SSAT</td><td><span class="pill p-w">Reserved</span></td></tr>
+              <tr><td>Leo Bautista</td><td>MEFA</td><td><span class="pill p-ok">Enrolled</span></td></tr>
+              <tr><td>Ana Lim</td><td>Basic Training</td><td><span class="pill p-ok">Enrolled</span></td></tr>
+            </table></div>
+          <div class="card"><h5>Money by channel</h5>
+            <div class="barrow"><span>Cash</span><div class="track"><div class="fill" style="width:80%"></div></div><b>32,000</b></div>
+            <div class="barrow"><span>GCash</span><div class="track"><div class="fill" style="width:45%"></div></div><b>18,250</b></div>
+            <div class="barrow"><span>BDO</span><div class="track"><div class="fill" style="width:30%"></div></div><b>14,000</b></div>
+            <div class="barrow"><span>Out</span><div class="track"><div class="fill o" style="width:52%"></div></div><b>-21,500</b></div>
+          </div>
+          <div class="card"><h5>Needs attention</h5>
+            <table>
+              <tr><td>New online applications</td><td class="n"><span class="pill p-b">6</span></td></tr>
+              <tr><td>Unpaid invoices &gt; 7 days</td><td class="n"><span class="pill p-bad">12</span></td></tr>
+              <tr><td>Vouchers to approve</td><td class="n"><span class="pill p-w">2</span></td></tr>
+              <tr><td>Center payables due</td><td class="n"><span class="pill p-w">3</span></td></tr>
+            </table></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 03 ======================= -->
+<section class="concept" id="l3">
+  <div class="c-head"><span class="c-num">03</span><h2>Finance Workbench</h2><span>Icon rail + module panel, dense tables</span></div>
+  <div class="c-body">
+    <div class="notes">
+      <h4>What changes</h4>
+      <ul>
+        <li>Slim icon rail picks the group; second panel lists its modules with counts</li>
+        <li>Command bar search with <code>Ctrl K</code></li>
+        <li>Filter chips + sticky totals row under every finance table</li>
+      </ul>
+      <h4>Best for</h4>
+      <p class="best">Accounting staff working Billing / Collections / Ledger all day</p>
+    </div>
+    <div class="frame">
+      <div class="bar"><i></i><i></i><i></i><div class="url">tarabarkomaritime.online/index.html#/invoices</div></div>
+      <div class="screen s3">
+        <div class="rail"><div class="logo" style="margin-bottom:8px"></div><div class="ic">◈</div><div class="ic">☺</div><div class="ic on">₱</div><div class="ic">✓</div><div class="ic" style="margin-top:auto">⚙</div></div>
+        <div class="panel">
+          <h4>Finance</h4><p class="muted" style="margin:0 0 10px;font-size:11px">Accounting &amp; cash</p>
+          <div class="it">Sales <small></small></div>
+          <div class="it on">Billing <small>12</small></div>
+          <div class="it">Collections <small>22</small></div>
+          <div class="it">Bank Reconciliation <small>3</small></div>
+          <div class="it">Center Payables <small>3</small></div>
+          <div class="it">Refunds <small></small></div>
+          <div class="it">Disbursements <small>2</small></div>
+          <div class="it">Payroll <small></small></div>
+          <div class="it">General Ledger <small></small></div>
+        </div>
+        <div class="work">
+          <div class="cmd"><div class="search">Search invoice no., trainee, OR number…</div><kbd>Ctrl K</kbd><span class="btn">Export</span><span class="btn blue">+ New invoice</span></div>
+          <div class="filters"><span class="chip on">Unpaid</span><span class="chip">Partial</span><span class="chip">Paid</span><span class="chip">Voided</span><span class="chip">This month ▾</span><span class="chip">All centers ▾</span></div>
+          <div class="tbl card" style="padding:4px 8px">
+            <table>
+              <tr><th>Invoice</th><th>Date</th><th>Trainee</th><th>Course</th><th class="n">Total</th><th class="n">Paid</th><th class="n">Balance</th><th>Status</th></tr>
+              <tr><td class="ref" style="font-family:var(--mono)">INV-2026-0418</td><td>Dec 01</td><td>Juan Dela Cruz</td><td>BT</td><td class="n">4,800.00</td><td class="n">0.00</td><td class="n">4,800.00</td><td><span class="pill p-bad">Unpaid</span></td></tr>
+              <tr><td style="font-family:var(--mono)">INV-2026-0417</td><td>Dec 01</td><td>Mark Villanueva</td><td>PSCRB</td><td class="n">3,500.00</td><td class="n">1,500.00</td><td class="n">2,000.00</td><td><span class="pill p-w">Partial</span></td></tr>
+              <tr><td style="font-family:var(--mono)">INV-2026-0411</td><td>Nov 30</td><td>Ramon Santos</td><td>AFF</td><td class="n">6,200.00</td><td class="n">0.00</td><td class="n">6,200.00</td><td><span class="pill p-bad">Unpaid</span></td></tr>
+              <tr><td style="font-family:var(--mono)">INV-2026-0402</td><td>Nov 28</td><td>Jessa Reyes</td><td>SSAT</td><td class="n">1,800.00</td><td class="n">900.00</td><td class="n">900.00</td><td><span class="pill p-w">Partial</span></td></tr>
+              <tr><td style="font-family:var(--mono)">INV-2026-0395</td><td>Nov 27</td><td>Leo Bautista</td><td>MEFA</td><td class="n">5,500.00</td><td class="n">0.00</td><td class="n">5,500.00</td><td><span class="pill p-bad">Unpaid</span></td></tr>
+              <tr><td style="font-family:var(--mono)">INV-2026-0388</td><td>Nov 25</td><td>Ana Lim</td><td>BT</td><td class="n">4,800.00</td><td class="n">2,400.00</td><td class="n">2,400.00</td><td><span class="pill p-w">Partial</span></td></tr>
+              <tr><td style="font-family:var(--mono)">INV-2026-0380</td><td>Nov 24</td><td>Carlo Mendoza</td><td>RFPNW</td><td class="n">3,900.00</td><td class="n">0.00</td><td class="n">3,900.00</td><td><span class="pill p-bad">Unpaid</span></td></tr>
+            </table>
+          </div>
+          <div class="totals"><span class="muted">12 invoices</span><span>Total 48,600.00</span><span>Paid 9,300.00</span><b style="color:var(--bad)">Balance 39,300.00</b></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 04 ======================= -->
+<section class="concept" id="l4">
+  <div class="c-head"><span class="c-num">04</span><h2>Registrar Queue</h2><span>Admissions as a board, by role</span></div>
+  <div class="c-body">
+    <div class="notes">
+      <h4>What changes</h4>
+      <ul>
+        <li>Opens on the signed-in role's work, not a generic dashboard</li>
+        <li>Online applications move left → right: New → Checked → Approved → Enrolled</li>
+        <li>Orange edge = starts within 2 days</li>
+        <li>Tracking code (6 chars) on every card</li>
+      </ul>
+      <h4>Best for</h4>
+      <p class="best">Registrar handling register.html applications</p>
+    </div>
+    <div class="frame">
+      <div class="bar"><i></i><i></i><i></i><div class="url">tarabarkomaritime.online/index.html#/admissions</div></div>
+      <div class="screen s4">
+        <div class="hdr"><div class="logo"></div><b>TARA BARKO</b><span class="role">REGISTRAR</span>
+          <div class="right"><div class="search">Search name or tracking code…</div><span class="btn pri">+ Walk-in</span></div></div>
+        <div class="strip"><b>My queue</b><span class="muted">· 14 open · 3 start within 2 days</span>
+          <span style="margin-left:auto" class="chip"></span><span class="btn">All courses ▾</span><span class="btn">All centers ▾</span></div>
+        <div class="board">
+          <div class="col"><h6>New online <span>6</span></h6>
+            <div class="tk hot"><b>Paolo Ramirez</b><small>Basic Training · Manila</small><div class="row"><span class="ref">K7Q2XA</span><span class="pill p-w">Starts Dec 3</span></div></div>
+            <div class="tk"><b>Grace Tan</b><small>PSCRB · Cavite</small><div class="row"><span class="ref">M2HR9P</span><span class="muted">Dec 8</span></div></div>
+            <div class="tk"><b>Noel Garcia</b><small>AFF · Manila</small><div class="row"><span class="ref">ZT4L8C</span><span class="muted">Dec 10</span></div></div>
+            <div class="tk"><b>Rica Flores</b><small>SSAT · Manila</small><div class="row"><span class="ref">B9WE3N</span><span class="muted">Dec 14</span></div></div>
+          </div>
+          <div class="col"><h6>Documents checked <span>4</span></h6>
+            <div class="tk hot"><b>Mark Villanueva</b><small>PSCRB · Manila</small><div class="row"><span class="ref">Q3PD7K</span><span class="pill p-w">Starts Dec 2</span></div></div>
+            <div class="tk"><b>Jessa Reyes</b><small>SSAT · Cavite</small><div class="row"><span class="ref">H6VN2S</span><span class="muted">Dec 7</span></div></div>
+            <div class="tk"><b>Carlo Mendoza</b><small>RFPNW · Manila</small><div class="row"><span class="ref">T8JC5R</span><span class="muted">Dec 9</span></div></div>
+          </div>
+          <div class="col"><h6>Approved — awaiting payment <span>3</span></h6>
+            <div class="tk hot"><b>Ramon Santos</b><small>AFF · Cavite · ₱6,200</small><div class="row"><span class="ref">W5ME1D</span><span class="pill p-bad">Unpaid</span></div></div>
+            <div class="tk"><b>Ana Lim</b><small>BT · Manila · ₱4,800</small><div class="row"><span class="ref">L2KF6U</span><span class="pill p-w">Partial</span></div></div>
+          </div>
+          <div class="col"><h6>Enrolled <span>18</span></h6>
+            <div class="tk"><b>Juan Dela Cruz</b><small>Basic Training · Manila</small><div class="row"><span class="ref">A1BC2D</span><span class="pill p-ok">Paid</span></div></div>
+            <div class="tk"><b>Leo Bautista</b><small>MEFA · Manila</small><div class="row"><span class="ref">E3FG4H</span><span class="pill p-ok">Paid</span></div></div>
+            <div class="tk"><b>Lea Cruz</b><small>BT · Cavite</small><div class="row"><span class="ref">J5KL6M</span><span class="pill p-ok">Paid</span></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 05 ======================= -->
+<section class="concept" id="l5">
+  <div class="c-head"><span class="c-num">05</span><h2>Cashier Desk</h2><span>Split screen: find trainee → take payment</span></div>
+  <div class="c-body">
+    <div class="notes">
+      <h4>What changes</h4>
+      <ul>
+        <li>One big search; trainee and open invoices on the left</li>
+        <li>Payment panel always on the right: amount due, tender (Cash / GCash / BDO / Split), OR no.</li>
+        <li>Live drawer total in the header</li>
+        <li>One orange button posts receipt + journal entry</li>
+      </ul>
+      <h4>Best for</h4>
+      <p class="best">Cashier at the front desk, fewer clicks per receipt</p>
+    </div>
+    <div class="frame">
+      <div class="bar"><i></i><i></i><i></i><div class="url">tarabarkomaritime.online/index.html#/payments</div></div>
+      <div class="screen s5">
+        <div class="hdr"><div class="brand"><div class="logo"></div>TARA BARKO</div>
+          <div class="seg"><span class="on">Receive</span><span>Today's receipts</span><span>Cash count</span></div>
+          <div class="drawer">Drawer ₱32,000.00</div></div>
+        <div class="split">
+          <div class="left">
+            <div class="big-search">🔍 Ramon Santos</div>
+            <div class="who"><div class="av">RS</div><div><b style="font-size:14px">Ramon Santos</b><br><span class="muted">Trainee #TR-0912 · 0917 xxx 4410 · Cavite center</span></div></div>
+            <div class="card"><h5>Open invoices</h5>
+              <table><tr><th></th><th>Invoice</th><th>Course</th><th>Start</th><th class="n">Balance</th></tr>
+                <tr class="pick on" data-amt="6200"><td>☑</td><td style="font-family:var(--mono)">INV-2026-0411</td><td>Advanced Fire Fighting</td><td>Dec 2</td><td class="n">6,200.00</td></tr>
+                <tr class="pick" data-amt="2750"><td>☐</td><td style="font-family:var(--mono)">INV-2026-0372</td><td>MEFA (re-take)</td><td>Dec 15</td><td class="n">2,750.00</td></tr>
+              </table></div>
+            <div class="card" style="margin-top:10px"><h5>Recent receipts</h5>
+              <table><tr><th>OR no.</th><th>Date</th><th>Mode</th><th class="n">Amount</th></tr>
+                <tr><td style="font-family:var(--mono)">OR-008841</td><td>Nov 12</td><td>GCash</td><td class="n">2,000.00</td></tr>
+                <tr><td style="font-family:var(--mono)">OR-008533</td><td>Oct 30</td><td>Cash</td><td class="n">3,500.00</td></tr>
+              </table></div>
+          </div>
+          <div class="right">
+            <div class="due"><small>Amount due</small><b id="dueAmt">₱6,200.00</b><small id="dueCount">1 invoice selected</small></div>
+            <div class="muted" style="font-size:10.5px;text-transform:uppercase;letter-spacing:.06em">Tender</div>
+            <div class="tenders"><span class="on">Cash</span><span>GCash</span><span>BDO</span><span>Split</span></div>
+            <div class="field"><span class="muted">Received</span><b id="recv">7,000.00</b></div>
+            <div class="field"><span class="muted">Change</span><b id="change" style="color:var(--ok)">800.00</b></div>
+            <div class="field"><span class="muted">OR no.</span><b>OR-008902</b></div>
+            <div class="post" id="postBtn">Post receipt · ₱6,200.00</div>
+            <div class="muted" style="text-align:center;font-size:10.5px">Posts the receipt and its journal entry. Print slip after.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div>
+<script>
+/* Clickable mockups. Nothing here talks to the real system or saves anything. */
+const sections = [...document.querySelectorAll('section.concept')];
+const show = id => {
+  sections.forEach(s => s.classList.toggle('hide', id !== 'all' && s.id !== id));
+  document.querySelectorAll('#switch [data-show]').forEach(b => b.classList.toggle('on', b.dataset.show === id));
+};
+show('l1');
+
+// One-of-a-group items: clicking one makes it the active one among its siblings.
+const PICK_ONE = '.s1 .it, .s2 .tab, .s2 .subnav span, .s3 .rail .ic, .s3 .panel .it, .s3 .chip, .s5 .tenders span, .s5 .seg span';
+const peso = n => n.toLocaleString('en-PH', { minimumFractionDigits:2, maximumFractionDigits:2 });
+
+const recount = board => board.querySelectorAll('.col').forEach(c =>
+  c.querySelector('h6 span').textContent = c.querySelectorAll('.tk').length);
+
+const retotal = () => {
+  const rows = [...document.querySelectorAll('.s5 .pick.on')];
+  const due = rows.reduce((s, r) => s + Number(r.dataset.amt), 0);
+  const recv = Math.max(due, Math.ceil(due / 1000) * 1000);
+  document.getElementById('dueAmt').textContent = '₱' + peso(due);
+  document.getElementById('dueCount').textContent = rows.length + ' invoice' + (rows.length === 1 ? '' : 's') + ' selected';
+  document.getElementById('recv').textContent = peso(recv);
+  document.getElementById('change').textContent = peso(recv - due);
+  document.getElementById('postBtn').textContent = 'Post receipt · ₱' + peso(due);
+};
+
+document.addEventListener('click', e => {
+  const btn = e.target.closest('#switch [data-show]');
+  if(btn) return show(btn.dataset.show);
+  if(document.body.classList.contains('editing')) return;
+
+  const one = e.target.closest(PICK_ONE);
+  if(one){
+    [...one.parentElement.children].forEach(c => c.classList.remove('on'));
+    one.classList.add('on');
+    return;
+  }
+  // Registrar board: a card moves one column to the right.
+  const tk = e.target.closest('.s4 .tk');
+  if(tk){
+    const next = tk.parentElement.nextElementSibling;
+    if(next){ next.insertBefore(tk, next.children[1] || null); tk.classList.remove('hot'); }
+    return recount(tk.closest('.board'));
+  }
+  // Cashier: tick or untick an invoice.
+  const row = e.target.closest('.s5 .pick');
+  if(row){
+    row.classList.toggle('on');
+    row.cells[0].textContent = row.classList.contains('on') ? '☑' : '☐';
+    return retotal();
+  }
+  if(e.target.closest('#postBtn')) alert('Sample only — in the real system this posts the receipt and its journal entry.');
+});
+
+// Edit text: every label inside the mockups and notes becomes typeable. Reload to reset.
+document.getElementById('editBtn').addEventListener('click', ev => {
+  const on = document.body.classList.toggle('editing');
+  document.querySelectorAll('.screen, .notes').forEach(el => el.contentEditable = on);
+  ev.currentTarget.classList.toggle('on', on);
+  ev.currentTarget.textContent = on ? '✓ Done editing' : '✎ Edit text';
+  document.getElementById('hint').textContent = on
+    ? 'Type over any text in the layouts. Changes are not saved — reload the page to reset.'
+    : 'Click menus, tabs, filters, cards and payment buttons inside each layout. Press "Edit text" to type over any label.';
+});
+</script>
+</body>
+</html>

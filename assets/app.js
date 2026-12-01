@@ -1133,17 +1133,9 @@ VIEWS.dashboard = () => {
                cashOnHand < 0 ? 'bad' : '')}
     </div>
 
-    <div class="grid g2" style="margin-bottom:18px">
-      ${UI.card('Money By Channel', UI.table([
-        { h:'Channel', k:r => `<b>${UI.esc(r.label)}</b>` },
-        { h:'Received', k:r => UI.num(r.inAmt), cls:'num' },
-        { h:'Disbursed', k:r => UI.num(r.outAmt), cls:'num' },
-        { h:'Net', k:r => UI.num(r.net), cls:'num' },
-      ], channelRows, { empty:'No movement.',
-          foot:['TOTAL', UI.num(receivedTotal), UI.num(paidTotal), UI.num(ACC.r2(receivedTotal - paidTotal))] }),
-        { flush:true, sub:`${receiptCount} receipt(s) in · ${voucherCount} voucher(s) out`
-            + (refundCount ? ` · ${refundCount} refund(s) handed back` : '') })}
-
+    <!-- Who to ring comes first and gets the wider column: it is the list the
+         desk works through, while the money table is read once at closing. -->
+    <div class="grid g-3-2" style="margin-bottom:18px">
       ${UI.card(overWeekend ? 'Training Starting Before Monday Is Out' : 'Training Starting Tomorrow',
         UI.table([
         /* The name opens the seafarer, not the booking. It is who the desk is
@@ -1171,6 +1163,16 @@ VIEWS.dashboard = () => {
         { flush:true, sub:overWeekend
             ? `${UI.date(aheadDays[0])} and ${UI.date(aheadDays[1])} · the office is shut tomorrow`
             : UI.date(tomorrow) })}
+
+      ${UI.card('Money By Channel', UI.table([
+        { h:'Channel', k:r => `<b>${UI.esc(r.label)}</b>` },
+        { h:'Received', k:r => UI.num(r.inAmt), cls:'num' },
+        { h:'Disbursed', k:r => UI.num(r.outAmt), cls:'num' },
+        { h:'Net', k:r => UI.num(r.net), cls:'num' },
+      ], channelRows, { empty:'No movement.',
+          foot:['TOTAL', UI.num(receivedTotal), UI.num(paidTotal), UI.num(ACC.r2(receivedTotal - paidTotal))] }),
+        { flush:true, sub:`${receiptCount} receipt(s) in · ${voucherCount} voucher(s) out`
+            + (refundCount ? ` · ${refundCount} refund(s) handed back` : '') })}
     </div>
 
     ${UI.card('Recent Activity', UI.table([
